@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndPassword, signOut, type User } from 'firebase/auth';
-import { addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, onSnapshot, query, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { ArrowLeft, Search, MapPin, BedDouble, Bath, Maximize2, Plus, Home, SlidersHorizontal, X, Pencil, Trash2, LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { auth, db } from '../lib/firebase';
@@ -37,7 +37,7 @@ export function RealEstatePage() {
 
   useEffect(() => onAuthStateChanged(auth, setUser), []);
   useEffect(() => {
-    const q = query(collection(db, 'properties'), orderBy('createdAt', 'desc'));
+    const q = query(collection(db, 'properties'));
     return onSnapshot(q, (snapshot) => {
       setListings(snapshot.docs.map((item) => {
         const data = item.data();
