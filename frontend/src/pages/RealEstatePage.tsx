@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { Search, MapPin, BedDouble, Bath, Maximize2, Plus, Home, SlidersHorizontal, X } from 'lucide-react';
 
 type Listing = {
@@ -32,7 +32,7 @@ export function RealEstatePage() {
     return matchesTab && matchesQuery;
   }), [listings, tab, query]);
 
-  const addListing = (event: React.FormEvent<HTMLFormElement>) => {
+  const addListing = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!form.title.trim() || !form.location.trim() || !form.price || !form.area) return;
     setListings((current) => [{
