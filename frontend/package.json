@@ -63,7 +63,9 @@
   },
   "allowScripts": {
     "core-js": false,
-    "fsevents": false
+    "fsevents": false,
+    "@firebase/util": true,
+    "protobufjs": true
   },
   "overrides": {
     "katex": "$katex",
