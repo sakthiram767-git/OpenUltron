@@ -6,6 +6,9 @@ on:
       - feature/firebase-real-estate-connected
     paths:
       - '.github/workflows/sync-frontend-lockfile.yml'
+      - 'frontend/src/pages/RealEstatePage.tsx'
+      - 'frontend/package.json'
+      - 'frontend/package-lock.json'
   workflow_dispatch:
 
 permissions:
