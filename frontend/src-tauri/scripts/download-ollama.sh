@@ -124,7 +124,18 @@ case "$ARCHIVE_TYPE" in
         fi
         ;;
     zip)
-        unzip -q "$ARCHIVE_FILE" -d "$OLLAMA_TMP_DIR"
+        if command -v unzip >/dev/null 2>&1; then
+            unzip -q "$ARCHIVE_FILE" -d "$OLLAMA_TMP_DIR"
+        elif command -v python >/dev/null 2>&1; then
+            # Windows Git Bash runners do not always include unzip. Python is
+            # already provisioned by the desktop CI workflow.
+            python -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$ARCHIVE_FILE" "$OLLAMA_TMP_DIR"
+        elif command -v python3 >/dev/null 2>&1; then
+            python3 -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$ARCHIVE_FILE" "$OLLAMA_TMP_DIR"
+        else
+            echo "ZIP extraction requires unzip or Python 3"
+            exit 1
+        fi
         ;;
 esac
 
