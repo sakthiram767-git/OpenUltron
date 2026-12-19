@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build-android-apk:
-    name: Build Android APK (arm64)
+    name: Build Android APK (arm64, installable debug-signed)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
@@ -67,9 +67,16 @@ jobs:
         working-directory: frontend
         run: npx tauri android init
 
-      - name: Build arm64 APK
+      - name: Build installable arm64 APK
         working-directory: frontend
-        run: npx tauri android build --apk --target aarch64
+        run: npx tauri android build --apk --debug --target aarch64
+
+      - name: Verify APK signature
+        run: |
+          APK="$(find frontend/src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' | head -n 1)"
+          test -n "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          echo "Verified installable APK: $APK"
 
       - name: Upload APK artifact
         if: success()
