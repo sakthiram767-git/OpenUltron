@@ -3371,32 +3371,31 @@ pub fn run() {
     let boot_backend_ref = backend.clone();
     let boot_status_ref = status.clone();
 
-    tauri::Builder::default()
+    let mut builder = tauri::Builder::default()
         .manage(backend.clone())
-        .manage(status.clone())
-        #[cfg(not(target_os = "android"))]
-        .plugin(tauri_plugin_notification::init())
-        #[cfg(not(target_os = "android"))]
-        .plugin(tauri_plugin_shell::init())
-        #[cfg(not(target_os = "android"))]
-        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        #[cfg(not(target_os = "android"))]
-        .plugin(tauri_plugin_autostart::init(
-            MacosLauncher::LaunchAgent,
-            Some(vec!["--hidden"]),
-        ))
-        #[cfg(not(target_os = "android"))]
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        #[cfg(not(target_os = "android"))]
-        .plugin(tauri_plugin_process::init())
-        #[cfg(not(target_os = "android"))]
-        .plugin(tauri_plugin_dialog::init())
-        #[cfg(not(target_os = "android"))]
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.set_focus();
-            }
-        }))
+        .manage(status.clone());
+
+    #[cfg(not(target_os = "android"))]
+    {
+        builder = builder
+            .plugin(tauri_plugin_notification::init())
+            .plugin(tauri_plugin_shell::init())
+            .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+            .plugin(tauri_plugin_autostart::init(
+                MacosLauncher::LaunchAgent,
+                Some(vec!["--hidden"]),
+            ))
+            .plugin(tauri_plugin_updater::Builder::new().build())
+            .plugin(tauri_plugin_process::init())
+            .plugin(tauri_plugin_dialog::init())
+            .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.set_focus();
+                }
+            }));
+    }
+
+    builder
         .setup(move |app| {
             #[cfg(target_os = "android")]
             {
